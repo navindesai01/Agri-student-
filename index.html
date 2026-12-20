@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SDAU Academic Hub</title>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f7f4;
+      --card: #ffffff;
+      --primary: #1b5e20;
+      --primary-light: #e8f5e9;
+      --text: #1c241e;
+      --muted: #5a695e;
+      --border: #dce5dd;
+      --accent: #2e7d32;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 16px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    header h1 { margin: 0; font-size: 1.15rem; }
+    header p { margin: 4px 0 0; font-size: 0.82rem; opacity: 0.9; }
+
+    .container { max-width: 920px; margin: 16px auto; padding: 0 14px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    h2 { margin: 0 0 10px; font-size: 1.05rem; color: var(--primary); }
+    .hint { font-size: 0.84rem; color: var(--muted); margin: 0 0 12px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+    input, select, button {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary { background: var(--primary-light); color: var(--primary); border: 1px solid #b7d7ba; }
+    button.danger { background: #fbe9e7; color: #b71c1c; border: 1px solid #ffcdd2; }
+    button.small { padding: 6px 10px; font-size: 0.82rem; width: auto; }
+
+    .summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--primary-light);
+      border: 1px solid #c8e6c9;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 12px;
+    }
+    .summary-item strong { display: block; font-size: 1.15rem; color: var(--primary); }
+    .summary-item span { font-size: 0.78rem; color: var(--muted); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f0f5f0; color: var(--primary); }
+
+    .photo-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 10px; margin-top: 12px; }
+    .photo-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      background: #fafcfa;
+    }
+    .photo-item img { width: 100%; height: 115px; object-fit: cover; border-radius: 6px; display: block; }
+    .photo-actions { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
+
+    .sem-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
+    .sem-pill {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.85rem;
+      white-space: nowrap;
+      width: auto;
+    }
+    .sem-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .drive-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .drive-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .drive-links a {
+      text-decoration: none;
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      z-index: 30;
+    }
+    nav.bottom-nav button {
+      background: transparent;
+      color: var(--muted);
+      border-radius: 0;
+      padding: 12px 6px;
+      font-size: 0.86rem;
+    }
+    nav.bottom-nav button.active {
+      color: var(--primary);
+      background: var(--primary-light);
+      border-top: 3px solid var(--primary);
+    }
+    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>SDAU Academic Hub</h1>
+    <p>PDF ટૂલ • માર્કસ કેલ્ક્યુલેટર (100) • સેમેસ્ટર Drive હબ</p>
+  </header>
+
+  <div class="container">
+    <!-- 1. PDF TOOL -->
+    <section id="tab-pdf" class="tab-panel active">
+      <div class="card">
+        <h2>ફોટોમાંથી નોટ્સ PDF ટૂલ</h2>
+        <p class="hint">નોટ્સ કે પ્રેક્ટિકલના ફોટા પસંદ કરો, ક્રમ/રોટેશન બદલો, સ્કેન ફિલ્ટર લગાડો અને PDF ડાઉનલોડ કરો.</p>
+
+        <div class="grid-2">
+          <div>
+            <label>ફોટા પસંદ કરો (Multiple)</label>
+            <input type="file" id="photoInput" accept="image/*" multiple />
+          </div>
+          <div>
+            <label>PDF ફાઈલનું નામ</label>
+            <input type="text" id="pdfName" value="AGRON_3_3_Notes" />
+          </div>
+        </div>
+
+        <div class="row-actions">
+          <button class="secondary small" id="toggleScanBtn">સ્કેન મોડ: OFF</button>
+          <button class="danger small" id="clearPhotosBtn">બધા ફોટા કાઢો</button>
+        </div>
+
+        <div id="photoList" class="photo-list"></div>
+
+        <div class="row-actions" style="margin-top:14px;">
+          <button id="generatePdfBtn">PDF બનાવો અને ડાઉનલોડ કરો</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. MARKS CALCULATOR -->
+    <section id="tab-marks" class="tab-panel">
+      <div class="card">
+        <h2>સેમેસ્ટર માર્કસ કેલ્ક્યુલેટર (Best-of-2 Quiz)</h2>
+        <p class="hint">Quiz (દરેક 7.5 → બેસ્ટ 2 = 15) • Mid (15) • Practical (30) • Final (40) = કુલ 100</p>
+
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div>
+            <label>સેમેસ્ટર</label>
+            <select id="mSem">
+              <option value="Sem 3" selected>Sem 3</option>
+              <option>Sem 1</option><option>Sem 2</option><option>Sem 4</option>
+              <option>Sem 5</option><option>Sem 6</option><option>Sem 7</option><option>Sem 8</option>
+            </select>
+          </div>
+          <div>
+            <label>વિષયનું નામ (કોડ સાથે)</label>
+            <input type="text" id="mSub" placeholder="દા.ત. AGRON 3.3" />
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div><label>Quiz 1 (7.5)</label><input type="number" step="0.5" min="0" max="7.5" id="q1" value="0" /></div>
+          <div><label>Quiz 2 (7.5)</label><input type="number" step="0.5" min="0" max="7.5" id="q2" value="0" /></div>
+          <div><label>Quiz 3 (7.5)</label><input type="number" step="0.5" min="0" max="7.5" id="q3" value="0" /></div>
+          <div><label>Credit</label><input type="number" step="0.5" min="1" max="6" id="mCredit" value="3" /></div>
+        </div>
+
+        <div class="grid-4" style="margin-top:10px;">
+          <div><label>Mid (15)</label><input type="number" step="0.5" min="0" max="15" id="mMid" value="0" /></div>
+          <div><label>Practical (30)</label><input type="number" step="0.5" min="0" max="30" id="mPrac" value="0" /></div>
+          <div><label>Final (40)</label><input type="number" step="0.5" min="0" max="40" id="mFinal" value="0" /></div>
+          <div style="display:flex;align-items:flex-end;">
+            <button id="addMarkBtn">વિષય ઉમેરો</button>
+          </div>
+        </div>
+
+        <div id="marksSummary" class="summary-bar"></div>
+      </div>
+
+      <div class="card">
+        <h2>સાચવેલા વિષયોના માર્કસ</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Sem</th>
+                <th>વિષય</th>
+                <th>Best 2 Quiz</th>
+                <th>Mid</th>
+                <th>Prac</th>
+                <th>Final</th>
+                <th>Total/100</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="marksBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SEMESTER DRIVE HUB -->
+    <section id="tab-drive" class="tab-panel">
+      <div class="card">
+        <h2>સેમેસ્ટર-વાઈઝ Google Drive હબ</h2>
+        <p class="hint">દરેક સેમેસ્ટર અને વિષય માટે Notes, Old Papers અને Practicals ની Drive લિંક્સ સાચવો.</p>
+        <div id="semPills" class="sem-pills"></div>
+
+        <div class="grid-2">
+          <div><label>વિષય</label><input type="text" id="dSub" placeholder="દા.ત. GPB / Nematology / Hort 3.2" /></div>
+          <div><label>Notes Drive Link</label><input type="url" id="dNotes" placeholder="https://drive.google.com/..." /></div>
+          <div><label>Old Papers Drive Link</label><input type="url" id="dPapers" placeholder="https://drive.google.com/..." /></div>
+          <div><label>Practicals Drive Link</label><input type="url" id="dPrac" placeholder="https://drive.google.com/..." /></div>
+        </div>
+
+        <div class="row-actions">
+          <button id="addDriveBtn">Drive રેકોર્ડ સાચવો</button>
+          <button class="secondary small" id="exportBtn">JSON બેકઅપ</button>
+        </div>
+      </div>
+
+      <div id="driveList"></div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="active" data-tab="tab-pdf">PDF ટૂલ</button>
+    <button data-tab="tab-marks">માર્કસ</button>
+    <button data-tab="tab-drive">Drive હબ</button>
+  </nav>
+
+  <script>
+    // Navigation
+    document.querySelectorAll('nav.bottom-nav button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('nav.bottom-nav button').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // 1. PDF Tool
+    let photos = [];
+    let scanMode = false;
+
+    document.getElementById('photoInput').addEventListener('change', async (e) => {
+      for (const file of e.target.files) {
+        const dataUrl = await new Promise(res => {
+          const r = new FileReader();
+          r.onload = () => res(r.result);
+          r.readAsDataURL(file);
+        });
+        photos.push({ src: dataUrl, rot: 0 });
+      }
+      renderPhotos();
+      e.target.value = '';
+    });
+
+    document.getElementById('toggleScanBtn').addEventListener('click', (e) => {
+      scanMode = !scanMode;
+      e.target.textContent = `સ્કેન મોડ: ${scanMode ? 'ON' : 'OFF'}`;
+      renderPhotos();
+    });
+
+    document.getElementById('clearPhotosBtn').addEventListener('click', () => {
+      photos = [];
+      renderPhotos();
+    });
+
+    function renderPhotos() {
+      const box = document.getElementById('photoList');
+      box.innerHTML = photos.map((p, i) => `
+        <div class="photo-item">
+          <img src="${p.src}" style="transform:rotate(${p.rot}deg);filter:${scanMode ? 'grayscale(100%) contrast(1.45)' : 'none'};" />
+          <div class="photo-actions">
+            <button class="secondary small" onclick="movePhoto(${i},-1)">↑</button>
+            <button class="secondary small" onclick="movePhoto(${i},1)">↓</button>
+            <button class="secondary small" onclick="rotPhoto(${i})">↻</button>
+            <button class="danger small" onclick="delPhoto(${i})">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    window.movePhoto = (i, d) => {
+      const j = i + d;
+      if (j < 0 || j >= photos.length) return;
+      [photos[i], photos[j]] = [photos[j], photos[i]];
+      renderPhotos();
+    };
+    window.rotPhoto = (i) => { photos[i].rot = (photos[i].rot + 90) % 360; renderPhotos(); };
+    window.delPhoto = (i) => { photos.splice(i, 1); renderPhotos(); };
+
+    document.getElementById('generatePdfBtn').addEventListener('click', async () => {
+      if (!photos.length) return alert('પહેલાં ઓછામાં ઓછો 1 ફોટો પસંદ કરો.');
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+      for (let i = 0; i < photos.length; i++) {
+        const img = await loadProcessedImage(photos[i].src, photos[i].rot, scanMode);
+        const pageW = doc.internal.pageSize.getWidth() - 16;
+        const pageH = doc.internal.pageSize.getHeight() - 16;
+        const ratio = Math.min(pageW / img.width, pageH / img.height);
+        const w = img.width * ratio, h = img.height * ratio;
+        if (i > 0) doc.addPage();
+        doc.addImage(img.dataUrl, 'JPEG', (210 - w) / 2, (297 - h) / 2, w, h);
+      }
+      const name = (document.getElementById('pdfName').value || 'notes').trim().replace(/\s+/g, '_');
+      doc.save(`${name}.pdf`);
+    });
+
+    function loadProcessedImage(src, rot, scan) {
+      return new Promise(res => {
+        const img = new Image();
+        img.onload = () => {
+          const swap = rot === 90 || rot === 270;
+          const canvas = document.createElement('canvas');
+          canvas.width = swap ? img.height : img.width;
+          canvas.height = swap ? img.width : img.height;
+          const ctx = canvas.getContext('2d');
+          if (scan) ctx.filter = 'grayscale(100%) contrast(1.45)';
+          ctx.translate(canvas.width / 2, canvas.height / 2);
+          ctx.rotate((rot * Math.PI) / 180);
+          ctx.drawImage(img, -img.width / 2, -img.height / 2);
+          res({ dataUrl: canvas.toDataURL('image/jpeg', 0.85), width: canvas.width, height: canvas.height });
+        };
+        img.src = src;
+      });
+    }
+
+    // 2. Marks Calculator
+    const clamp = (v, max) => Math.max(0, Math.min(max, parseFloat(v) || 0));
+    let marks = JSON.parse(localStorage.getItem('sdau_marks') || '[]');
+
+    document.getElementById('addMarkBtn').addEventListener('click', () => {
+      const sub = document.getElementById('mSub').value.trim();
+      if (!sub) return alert('વિષયનું નામ લખો.');
+      const q = [
+        clamp(document.getElementById('q1').value, 7.5),
+        clamp(document.getElementById('q2').value, 7.5),
+        clamp(document.getElementById('q3').value, 7.5)
+      ].sort((a, b) => b - a);
+      const best2 = +(q[0] + q[1]).toFixed(2);
+      const mid = clamp(document.getElementById('mMid').value, 15);
+      const prac = clamp(document.getElementById('mPrac').value, 30);
+      const fin = clamp(document.getElementById('mFinal').value, 40);
+      const credit = Math.max(1, parseFloat(document.getElementById('mCredit').value) || 3);
+      const total = +(best2 + mid + prac + fin).toFixed(2);
+      marks.push({ sem: document.getElementById('mSem').value, sub, best2, mid, prac, fin, total, credit });
+      localStorage.setItem('sdau_marks', JSON.stringify(marks));
+      document.getElementById('mSub').value = '';
+      renderMarks();
+    });
+
+    function renderMarks() {
+      const body = document.getElementById('marksBody');
+      body.innerHTML = marks.map((m, i) => `
+        <tr>
+          <td>${m.sem}</td>
+          <td><strong>${m.sub}</strong> (${m.credit}cr)</td>
+          <td>${m.best2}/15</td>
+          <td>${m.mid}/15</td>
+          <td>${m.prac}/30</td>
+          <td>${m.fin}/40</td>
+          <td><strong>${m.total}</strong></td>
+          <td><button class="danger small" onclick="delMark(${i})">✕</button></td>
+        </tr>
+      `).join('');
+
+      const sumCr = marks.reduce((a, b) => a + b.credit, 0);
+      const avg = marks.length ? (marks.reduce((a, b) => a + b.total, 0) / marks.length).toFixed(2) : '0.00';
+      const estGp = marks.length && sumCr
+        ? (marks.reduce((a, b) => a + (Math.min(10, b.total / 10) * b.credit), 0) / sumCr).toFixed(2)
+        : '0.00';
+      document.getElementById('marksSummary').innerHTML = `
+        <div class="summary-item"><strong>${marks.length}</strong><span>વિષયો</span></div>
+        <div class="summary-item"><strong>${avg}%</strong><span>સરેરાશ માર્કસ</span></div>
+        <div class="summary-item"><strong>${estGp}</strong><span>અંદાજિત SGPA (10-pt)</span></div>
+      `;
+    }
+    window.delMark = (i) => { marks.splice(i, 1); localStorage.setItem('sdau_marks', JSON.stringify(marks)); renderMarks(); };
+    renderMarks();
+
+    // 3. Semester Drive Hub
+    const sems = ['Sem 1','Sem 2','Sem 3','Sem 4','Sem 5','Sem 6','Sem 7','Sem 8'];
+    let activeSem = 'Sem 3';
+    let driveData = JSON.parse(localStorage.getItem('sdau_drive') || '{}');
+
+    function renderPills() {
+      document.getElementById('semPills').innerHTML = sems.map(s => `
+        <button class="sem-pill ${s === activeSem ? 'active' : ''}" onclick="setSem('${s}')">${s}</button>
+      `).join('');
+    }
+    window.setSem = (s) => { activeSem = s; renderPills(); renderDrive(); };
+
+    document.getElementById('addDriveBtn').addEventListener('click', () => {
+      const sub = document.getElementById('dSub').value.trim();
+      if (!sub) return alert('વિષયનું નામ લખો.');
+      driveData[activeSem] = driveData[activeSem] || [];
+      driveData[activeSem].push({
+        sub,
+        notes: document.getElementById('dNotes').value.trim(),
+        papers: document.getElementById('dPapers').value.trim(),
+        prac: document.getElementById('dPrac').value.trim()
+      });
+      localStorage.setItem('sdau_drive', JSON.stringify(driveData));
+      ['dSub','dNotes','dPapers','dPrac'].forEach(id => document.getElementById(id).value = '');
+      renderDrive();
+    });
+
+    function renderDrive() {
+      const list = driveData[activeSem] || [];
+      const box = document.getElementById('driveList');
+      if (!list.length) {
+        box.innerHTML = `<div class="card"><p class="hint" style="margin:0;">${activeSem} માટે હજુ કોઈ Drive લિંક ઉમેરી નથી.</p></div>`;
+        return;
+      }
+      box.innerHTML = list.map((item, idx) => `
+        <div class="drive-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>${item.sub}</strong>
+            <button class="danger small" onclick="delDrive(${idx})">કાઢો</button>
+          </div>
+          <div class="drive-links">
+            ${item.notes ? `<a href="${item.notes}" target="_blank" rel="noopener">Notes</a>` : ''}
+            ${item.papers ? `<a href="${item.papers}" target="_blank" rel="noopener">Old Papers</a>` : ''}
+            ${item.prac ? `<a href="${item.prac}" target="_blank" rel="noopener">Practicals</a>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+    window.delDrive = (idx) => {
+      driveData[activeSem].splice(idx, 1);
+      localStorage.setItem('sdau_drive', JSON.stringify(driveData));
+      renderDrive();
+    };
+
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify({ marks, driveData }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'sdau_academic_backup.json';
+      a.click();
+    });
+
+    renderPills();
+    renderDrive();
+  </script>
+</body>
+</html>
